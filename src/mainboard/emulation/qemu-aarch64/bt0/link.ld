@@ -5,6 +5,7 @@ ENTRY(_boot);
 MEMORY
 {
     FLASH_BOOT (rx) : ORIGIN = 0x00000000, LENGTH = 0x00038000
+    HANDOFF (rw)    : ORIGIN = 0x40108000, LENGTH = 0x00004000
     DRAM (rwx)      : ORIGIN = 0x40110000, LENGTH = 0x000F0000
 }
 
@@ -37,6 +38,13 @@ SECTIONS
     } > DRAM AT > FLASH_BOOT
 
     _bt0_flash_end = _sidata + (_edata - _sdata);
+
+    .transfer_list (NOLOAD) :
+    {
+        . = ALIGN(4096);
+        *(.bss.transfer_list .bss.transfer_list.*)
+        . = ALIGN(4096);
+    } > HANDOFF
 
     .bss (NOLOAD) :
     {
